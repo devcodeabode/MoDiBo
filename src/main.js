@@ -351,15 +351,20 @@ bot.on("messageCreate", async (message) => {
     message = await message.fetch();
   }
 
+  if (message.channel.type === ChannelType.DM) {
+    if (message.author.id !== bot.user.id) {
+      try {
+        await reply({ content: "Hello!" }, message);
+      } catch (error) {
+        logger.error("Failed to reply to a direct message:", error);
+      }
+    }
+    return;
+  }
+
   // Send message on to plugins
   for (const plugin of Object.values(plugins.message)) {
     await plugin.processMessage(bot, message);
-  }
-
-  if (message.channel.type === "DM" && message.author.id != bot.user.id) {
-    //TODO
-    reply({ content: "Hello!" }, message);
-    return;
   }
 
   // if it is a command
